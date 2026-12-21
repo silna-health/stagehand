@@ -165,8 +165,9 @@ export class AISdkClient extends LLMClient {
     // Models that lack native structured-output support need a prompt-based
     // JSON fallback instead of response_format: { type: "json_schema" }.
     const PROMPT_JSON_FALLBACK_PATTERNS = ["deepseek", "kimi", "glm"];
+    const lowerModelId = this.model.modelId.toLowerCase();
     const needsPromptJsonFallback = PROMPT_JSON_FALLBACK_PATTERNS.some((p) =>
-      this.model.modelId.includes(p),
+      lowerModelId.includes(p),
     );
 
     const providerOptions: Record<string, ProviderOptionMap> = {};

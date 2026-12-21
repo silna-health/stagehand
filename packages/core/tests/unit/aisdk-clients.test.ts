@@ -100,6 +100,33 @@ describe("AISdkClient structured output provider options", () => {
       }),
     );
   });
+  it("adds the prompt JSON fallback for uppercase GLM model ids", async () => {
+    const client = new AISdkClient({
+      model: createModel("GLM-5.3-Flash"),
+      logger: vi.fn(),
+    });
+
+    await client.createChatCompletion({
+      options: {
+        messages: [{ role: "user", content: "hello" }],
+        response_model: {
+          name: "test",
+          schema: z.object({ ok: z.boolean() }),
+        },
+      },
+      logger: vi.fn(),
+    });
+
+    const { messages } = mockGenerateObject.mock.calls[0][0] as {
+      messages: Array<{ role: string; content: unknown }>;
+    };
+    expect(messages.at(-1)).toEqual(
+      expect.objectContaining({
+        role: "user",
+        content: expect.stringContaining("You must respond in JSON format."),
+      }),
+    );
+  });
 });
 
 describe("AISdkClient allowSystemInMessages", () => {
